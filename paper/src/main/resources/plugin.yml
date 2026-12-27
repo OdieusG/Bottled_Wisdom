@@ -1,0 +1,4 @@
+name: ${mod_name}
+version: ${mod_version}
+main: io.github.odieusg.odiecraft.paper.PaperEntrypoint
+api-version: '1.21'
