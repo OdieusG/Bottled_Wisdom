@@ -37,6 +37,50 @@ class ConfigManagerTest {
     }
 
     @Test
+    void loadsAFileSavedWithAUtf8Bom() throws Exception {
+        Path file = temporaryDirectory.resolve("config.toml");
+        Files.writeString(file, "\uFEFF[xp_storage]\nmax_per_bottle = 42\n");
+        ConfigManager config = new ConfigManager(file);
+
+        assertEquals(null, config.loadOrCreate());
+
+        assertEquals(42L, config.get("xp_storage.max_per_bottle"));
+        assertEquals(null, config.loadError());
+    }
+
+    @Test
+    void invalidFileAtStartupUsesDefaultsLeavesFileAndRefusesSet() throws Exception {
+        Path file = temporaryDirectory.resolve("config.toml");
+        String broken = "[xp_storage]\nmax_per_bottle = = 7\n";
+        Files.writeString(file, broken);
+        ConfigManager config = new ConfigManager(file);
+
+        String error = config.loadOrCreate();
+
+        assertTrue(error != null && !error.isBlank());
+        assertEquals(100L, config.get("xp_storage.max_per_bottle"));
+        assertEquals(broken, Files.readString(file));
+        assertThrows(ConfigException.class, () -> config.set("xp_storage.max_per_bottle", "50"));
+        assertEquals(broken, Files.readString(file));
+    }
+
+    @Test
+    void fixingTheFileAndReloadingClearsTheErrorAndAllowsSet() throws Exception {
+        Path file = temporaryDirectory.resolve("config.toml");
+        Files.writeString(file, "[xp_storage]\nexplosion_keep_percent = 300\n");
+        ConfigManager config = new ConfigManager(file);
+        assertTrue(config.loadOrCreate() != null);
+
+        Files.writeString(file, "[xp_storage]\nexplosion_keep_percent = 30\n");
+        config.reload();
+
+        assertEquals(null, config.loadError());
+        assertEquals(30L, config.get("xp_storage.explosion_keep_percent"));
+        config.set("xp_storage.max_per_bottle", "50");
+        assertEquals(50L, config.get("xp_storage.max_per_bottle"));
+    }
+
+    @Test
     void addsMissingKeysAndKeepsExistingValues() throws Exception {
         Path file = temporaryDirectory.resolve("config.toml");
         Files.writeString(file, "[xp_storage]\nmax_per_bottle = 42\n");

@@ -25,22 +25,44 @@ public final class ConfigManager {
 
     private final Path file;
     private Map<String, Object> values = defaults();
+    private String loadError;
 
     public ConfigManager(Path file) {
         this.file = Objects.requireNonNull(file, "file");
     }
 
-    public synchronized void loadOrCreate() throws IOException, ConfigException {
-        if (!Files.exists(file)) {
-            write(values);
-            return;
+    /**
+     * Loads the config file, or writes it with defaults if it doesn't exist.
+     * Never throws: if the file can't be read or parsed, the defaults are used,
+     * the file is left untouched, and the error message is returned (and kept
+     * until a successful reload) so the caller can log it.
+     *
+     * @return null when the config loaded cleanly, otherwise the error message
+     */
+    public synchronized String loadOrCreate() {
+        values = defaults();
+        loadError = null;
+        try {
+            if (!Files.exists(file)) {
+                write(values);
+                return null;
+            }
+            ParsedConfig parsed = parse(readText());
+            if (parsed.missingKeys()) {
+                write(parsed.values());
+            }
+            values = parsed.values();
+            return null;
+        } catch (ConfigException | IOException exception) {
+            values = defaults();
+            loadError = exception.getMessage() + " (" + file.toAbsolutePath() + ")";
+            return loadError;
         }
+    }
 
-        ParsedConfig parsed = parse(Files.readString(file, StandardCharsets.UTF_8));
-        if (parsed.missingKeys()) {
-            write(parsed.values());
-        }
-        values = parsed.values();
+    /** The error from the last failed load, or null when the config is fine. */
+    public synchronized String loadError() {
+        return loadError;
     }
 
     public synchronized Object set(String key, String rawValue) throws IOException, ConfigException {
@@ -49,6 +71,10 @@ public final class ConfigManager {
             throw new ConfigException("Unknown config key: " + key);
         }
 
+        if (loadError != null) {
+            throw new ConfigException("The config file has errors: " + loadError
+                    + ". Fix it and run reload before changing values.");
+        }
         Object newValue = parseCommandValue(setting, rawValue);
         Map<String, Object> updated = new LinkedHashMap<>(values);
         updated.put(key, newValue);
@@ -58,7 +84,7 @@ public final class ConfigManager {
     }
 
     public synchronized int reload() throws IOException, ConfigException {
-        ParsedConfig parsed = parse(Files.readString(file, StandardCharsets.UTF_8));
+        ParsedConfig parsed = parse(readText());
         int changed = 0;
         for (String key : SETTINGS.keySet()) {
             if (!Objects.equals(values.get(key), parsed.values().get(key))) {
@@ -69,6 +95,7 @@ public final class ConfigManager {
             write(parsed.values());
         }
         values = parsed.values();
+        loadError = null;
         return changed;
     }
 
@@ -88,6 +115,15 @@ public final class ConfigManager {
             return formatArray(list);
         }
         return String.valueOf(value);
+    }
+
+    private String readText() throws IOException {
+        String text = Files.readString(file, StandardCharsets.UTF_8);
+        // Some Windows editors save "UTF-8 with BOM"; the BOM is not valid TOML.
+        if (!text.isEmpty() && text.charAt(0) == '\uFEFF') {
+            text = text.substring(1);
+        }
+        return text;
     }
 
     private ParsedConfig parse(String content) throws ConfigException {

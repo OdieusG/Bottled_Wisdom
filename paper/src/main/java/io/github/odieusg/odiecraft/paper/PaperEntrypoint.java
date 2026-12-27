@@ -23,10 +23,9 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
     public void onEnable() {
         getLogger().info(OdieCraft.loadMessage("Paper", getServer().getMinecraftVersion()));
         config = new ConfigManager(getDataFolder().toPath().resolve("config.toml"));
-        try {
-            config.loadOrCreate();
-        } catch (ConfigException | IOException exception) {
-            throw new IllegalStateException("Could not load OdieCraft config: " + exception.getMessage(), exception);
+        String configError = config.loadOrCreate();
+        if (configError != null) {
+            getLogger().severe("OdieCraft config could not be loaded, using defaults until it is fixed and reloaded: " + configError);
         }
 
         PluginCommand command = getCommand(OdieCraft.MOD_ID);
