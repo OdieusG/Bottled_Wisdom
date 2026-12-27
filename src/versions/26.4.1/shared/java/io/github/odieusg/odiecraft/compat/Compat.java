@@ -1,5 +1,7 @@
 package io.github.odieusg.odiecraft.compat;
 
+import net.minecraft.commands.arguments.IntegerArgument;
+import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
@@ -15,5 +17,9 @@ public final class Compat {
 
     public static boolean isOperator(ServerPlayer player) {
         return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+    }
+
+    public static ArgumentType<Integer> intArg(int min) {
+        return IntegerArgument.integer(min);
     }
 }

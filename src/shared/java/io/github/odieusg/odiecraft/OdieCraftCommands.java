@@ -10,7 +10,10 @@ import io.github.odieusg.odiecraft.core.OdieCraft;
 import io.github.odieusg.odiecraft.xp.OdieCraftRuntime;
 import io.github.odieusg.odiecraft.xp.XpAccess;
 import io.github.odieusg.odiecraft.xp.XpTargets;
+import io.github.odieusg.odiecraft.compat.Compat;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -52,11 +55,28 @@ public final class OdieCraftCommands {
                 .then(Commands.literal("reload")
                         .executes(context -> reload(context.getSource(), config)))
                 .then(Commands.literal("xp")
+                        .then(Commands.literal("entity")
+                                .then(Commands.argument("target", EntityArgument.entity())
+                                        .executes(context -> entityXp(context.getSource(),
+                                                EntityArgument.getEntity(context, "target"), -1))
+                                        .then(Commands.literal("set")
+                                                .then(Commands.argument("amount", Compat.intArg(0))
+                                                        .executes(context -> entityXp(context.getSource(),
+                                                                EntityArgument.getEntity(context, "target"),
+                                                                context.getArgument("amount", Integer.class)))))))
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .executes(context -> showXp(
+                                .executes(context -> blockXp(
                                         context.getSource(),
-                                        BlockPosArgument.getLoadedBlockPos(context, "pos")
-                                )))));
+                                        BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                        -1
+                                ))
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("amount", Compat.intArg(0))
+                                                .executes(context -> blockXp(
+                                                        context.getSource(),
+                                                        BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                                        context.getArgument("amount", Integer.class)
+                                                )))))));
     }
 
     private static Predicate<CommandSourceStack> operatorRequirement() {
@@ -112,7 +132,8 @@ public final class OdieCraftCommands {
         }
     }
 
-    private static int showXp(CommandSourceStack source, BlockPos pos) {
+    /** Shows a block's stored XP, or sets it when {@code amount} is 0 or more. */
+    private static int blockXp(CommandSourceStack source, BlockPos pos, int amount) {
         if (!OdieCraftRuntime.settings().xpCommand()) {
             source.sendFailure(Component.literal("The xp command is turned off (xp_storage.xp_command)."));
             return 0;
@@ -123,9 +144,39 @@ public final class OdieCraftCommands {
             source.sendFailure(Component.literal("That block can't store XP."));
             return 0;
         }
+        String where = pos.getX() + " " + pos.getY() + " " + pos.getZ();
+        if (amount >= 0) {
+            int value = Math.min(amount, OdieCraftRuntime.settings().maxStoredPerBlock());
+            OdieCraftRuntime.store().set(blockEntity, value);
+            source.sendSuccess(() -> Component.literal("Set stored XP at " + where + " to " + value), true);
+            return value;
+        }
         int stored = XpAccess.stored(blockEntity, level);
-        source.sendSuccess(() -> Component.literal("Stored XP at " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
-                + ": " + stored + " / " + OdieCraftRuntime.settings().maxStoredPerBlock()), false);
+        source.sendSuccess(() -> Component.literal("Stored XP at " + where + ": " + stored
+                + " / " + OdieCraftRuntime.settings().maxStoredPerBlock()), false);
+        return stored;
+    }
+
+    /** Shows a container entity's stored XP, or sets it when {@code amount} is 0 or more. */
+    private static int entityXp(CommandSourceStack source, Entity entity, int amount) {
+        if (!OdieCraftRuntime.settings().xpCommand()) {
+            source.sendFailure(Component.literal("The xp command is turned off (xp_storage.xp_command)."));
+            return 0;
+        }
+        if (!XpTargets.canStore(entity)) {
+            source.sendFailure(Component.literal("That entity can't store XP."));
+            return 0;
+        }
+        if (amount >= 0) {
+            int value = Math.min(amount, OdieCraftRuntime.settings().maxStoredPerBlock());
+            OdieCraftRuntime.store().set(entity, value);
+            source.sendSuccess(() -> Component.literal("Set stored XP on " + entity.getName().getString()
+                    + " to " + value), true);
+            return value;
+        }
+        int stored = XpAccess.stored(entity);
+        source.sendSuccess(() -> Component.literal("Stored XP on " + entity.getName().getString() + ": "
+                + stored + " / " + OdieCraftRuntime.settings().maxStoredPerBlock()), false);
         return stored;
     }
 

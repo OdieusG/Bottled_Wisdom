@@ -64,6 +64,10 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
             }
             return true;
         }
+        if (arguments.length >= 3 && arguments[0].equalsIgnoreCase("xp") && arguments[1].equalsIgnoreCase("entity")) {
+            entityXp(sender, arguments);
+            return true;
+        }
         if (arguments.length >= 4 && arguments[0].equalsIgnoreCase("xp")) {
             showXp(sender, arguments);
             return true;
@@ -93,12 +97,16 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
         int x;
         int y;
         int z;
+        Integer amount = null;
         try {
             x = Integer.parseInt(arguments[1]);
             y = Integer.parseInt(arguments[2]);
             z = Integer.parseInt(arguments[3]);
+            if (arguments.length >= 6 && arguments[4].equalsIgnoreCase("set")) {
+                amount = Math.max(0, Integer.parseInt(arguments[5]));
+            }
         } catch (NumberFormatException exception) {
-            sender.sendMessage(Component.text("Usage: /" + OdieCraft.MOD_ID + " xp <x> <y> <z>"));
+            sender.sendMessage(Component.text("Usage: /" + OdieCraft.MOD_ID + " xp <x> <y> <z> [set <amount>]"));
             return;
         }
         World world = sender instanceof Entity entity ? entity.getWorld() : getServer().getWorlds().get(0);
@@ -107,8 +115,48 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
             sender.sendMessage(Component.text("That block can't store XP."));
             return;
         }
-        sender.sendMessage(Component.text("Stored XP at " + x + " " + y + " " + z + ": "
+        String where = x + " " + y + " " + z;
+        if (amount != null) {
+            int value = Math.min(amount, xp.settings().maxStoredPerBlock());
+            xp.store().set(block, value);
+            sender.sendMessage(Component.text("Set stored XP at " + where + " to " + value));
+            return;
+        }
+        sender.sendMessage(Component.text("Stored XP at " + where + ": "
                 + xp.stored(block) + " / " + xp.settings().maxStoredPerBlock()));
+    }
+
+    private void entityXp(CommandSender sender, String[] arguments) {
+        if (!xp.settings().xpCommand()) {
+            sender.sendMessage(Component.text("The xp command is turned off (xp_storage.xp_command)."));
+            return;
+        }
+        List<Entity> found;
+        try {
+            found = getServer().selectEntities(sender, arguments[2]);
+        } catch (IllegalArgumentException exception) {
+            sender.sendMessage(Component.text(String.valueOf(exception.getMessage())));
+            return;
+        }
+        if (found.size() != 1 || !xp.canStore(found.get(0))) {
+            sender.sendMessage(Component.text("That entity can't store XP."));
+            return;
+        }
+        Entity entity = found.get(0);
+        if (arguments.length >= 5 && arguments[3].equalsIgnoreCase("set")) {
+            int value;
+            try {
+                value = Math.min(Math.max(0, Integer.parseInt(arguments[4])), xp.settings().maxStoredPerBlock());
+            } catch (NumberFormatException exception) {
+                sender.sendMessage(Component.text("Usage: /" + OdieCraft.MOD_ID + " xp entity <target> [set <amount>]"));
+                return;
+            }
+            xp.store().set(entity, value);
+            sender.sendMessage(Component.text("Set stored XP on " + entity.getName() + " to " + value));
+            return;
+        }
+        sender.sendMessage(Component.text("Stored XP on " + entity.getName() + ": "
+                + xp.stored(entity) + " / " + xp.settings().maxStoredPerBlock()));
     }
 
     @Override
