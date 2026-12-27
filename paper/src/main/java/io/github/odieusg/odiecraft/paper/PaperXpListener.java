@@ -11,6 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.ExpBottleEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -64,6 +65,15 @@ public final class PaperXpListener implements Listener {
         if (isFillClick(player, event.getHand()) && xp.stored(event.getRightClicked()) >= 1) {
             giveBottle(player, event.getHand(), xp.take(event.getRightClicked(), xp.settings().maxPerBottle()));
             event.setCancelled(true);
+        }
+    }
+
+    /** A bottle filled by OdieCraft gives exactly the XP written on it. */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onBottleBreak(ExpBottleEvent event) {
+        int stored = bottles.amount(event.getEntity().getItem());
+        if (stored > 0) {
+            event.setExperience(stored);
         }
     }
 

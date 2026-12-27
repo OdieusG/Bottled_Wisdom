@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
-    "FurnaceRecipesAccessor"
+    "FurnaceRecipesAccessor",
+    "ThrownExperienceBottleMixin"
   ],
   "injectors": {
     "defaultRequire": 1
