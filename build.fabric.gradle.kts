@@ -18,7 +18,13 @@ base.archivesName.set("$modId-fabric")
 
 sourceSets {
     main {
-        java.setSrcDirs(listOf(rootProject.file("src/shared/java"), rootProject.file("src/fabric/java")))
+        // Version-specific code lives in src/versions/<minecraft version>/{shared,fabric}/java.
+        java.setSrcDirs(listOf(
+            rootProject.file("src/shared/java"),
+            rootProject.file("src/fabric/java"),
+            rootProject.file("src/versions/$minecraftVersion/shared/java"),
+            rootProject.file("src/versions/$minecraftVersion/fabric/java")
+        ))
         java.srcDir(layout.buildDirectory.dir("generated/sources/buildInfo/java"))
         resources.setSrcDirs(listOf(rootProject.file("src/main/resources")))
     }

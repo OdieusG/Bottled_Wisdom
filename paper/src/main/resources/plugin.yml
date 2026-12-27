@@ -5,7 +5,7 @@ api-version: '1.21'
 commands:
   ${mod_id}:
     description: Manage OdieCraft configuration.
-    usage: /${mod_id} <set|reload>
+    usage: /${mod_id} <set|reload|xp>
     permission: ${mod_id}.admin
     permission-message: You do not have permission to use this command.
 permissions:

@@ -9,7 +9,11 @@
       "io.github.odieusg.odiecraft.fabric.FabricEntrypoint"
     ]
   },
+  "mixins": [
+    "odiecraft.mixins.json"
+  ],
   "depends": {
+    "fabric-api": "*",
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}"

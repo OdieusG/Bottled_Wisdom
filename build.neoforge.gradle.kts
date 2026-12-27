@@ -16,7 +16,13 @@ base.archivesName.set("$modId-neoforge")
 
 sourceSets {
     main {
-        java.setSrcDirs(listOf(rootProject.file("src/shared/java"), rootProject.file("src/neoforge/java")))
+        // Version-specific code lives in src/versions/<minecraft version>/{shared,neoforge}/java.
+        java.setSrcDirs(listOf(
+            rootProject.file("src/shared/java"),
+            rootProject.file("src/neoforge/java"),
+            rootProject.file("src/versions/$minecraftVersion/shared/java"),
+            rootProject.file("src/versions/$minecraftVersion/neoforge/java")
+        ))
         java.srcDir(layout.buildDirectory.dir("generated/sources/buildInfo/java"))
         resources.setSrcDirs(listOf(rootProject.file("src/main/resources")))
     }

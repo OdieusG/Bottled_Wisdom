@@ -7,6 +7,13 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.odieusg.odiecraft.core.ConfigException;
 import io.github.odieusg.odiecraft.core.ConfigManager;
 import io.github.odieusg.odiecraft.core.OdieCraft;
+import io.github.odieusg.odiecraft.xp.OdieCraftRuntime;
+import io.github.odieusg.odiecraft.xp.XpAccess;
+import io.github.odieusg.odiecraft.xp.XpTargets;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -43,7 +50,13 @@ public final class OdieCraftCommands {
                 .requires(operatorRequirement())
                 .then(setCommand)
                 .then(Commands.literal("reload")
-                        .executes(context -> reload(context.getSource(), config))));
+                        .executes(context -> reload(context.getSource(), config)))
+                .then(Commands.literal("xp")
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                .executes(context -> showXp(
+                                        context.getSource(),
+                                        BlockPosArgument.getLoadedBlockPos(context, "pos")
+                                )))));
     }
 
     private static Predicate<CommandSourceStack> operatorRequirement() {
@@ -97,6 +110,23 @@ public final class OdieCraftCommands {
             source.sendFailure(Component.literal(exception.getMessage()));
             return 0;
         }
+    }
+
+    private static int showXp(CommandSourceStack source, BlockPos pos) {
+        if (!OdieCraftRuntime.settings().xpCommand()) {
+            source.sendFailure(Component.literal("The xp command is turned off (xp_storage.xp_command)."));
+            return 0;
+        }
+        ServerLevel level = source.getLevel();
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (!XpTargets.canStore(blockEntity)) {
+            source.sendFailure(Component.literal("That block can't store XP."));
+            return 0;
+        }
+        int stored = XpAccess.stored(blockEntity, level);
+        source.sendSuccess(() -> Component.literal("Stored XP at " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+                + ": " + stored + " / " + OdieCraftRuntime.settings().maxStoredPerBlock()), false);
+        return stored;
     }
 
     private static int reload(CommandSourceStack source, ConfigManager config) {

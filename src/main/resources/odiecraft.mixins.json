@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.odieusg.odiecraft.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
+    "FurnaceRecipesAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
