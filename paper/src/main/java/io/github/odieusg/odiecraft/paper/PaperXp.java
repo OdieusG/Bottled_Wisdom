@@ -2,6 +2,7 @@ package io.github.odieusg.odiecraft.paper;
 
 import io.github.odieusg.odiecraft.core.XpMath;
 import io.github.odieusg.odiecraft.core.XpSettings;
+import org.bukkit.Server;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Furnace;
@@ -19,10 +20,16 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class PaperXp {
     private final XpSettings settings;
     private final PaperXpStore store;
+    private final Server server;
 
-    public PaperXp(XpSettings settings, PaperXpStore store) {
+    public PaperXp(XpSettings settings, PaperXpStore store, Server server) {
         this.settings = settings;
         this.store = store;
+        this.server = server;
+    }
+
+    public Server server() {
+        return server;
     }
 
     public XpSettings settings() {
