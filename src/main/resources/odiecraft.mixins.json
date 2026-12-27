@@ -5,10 +5,14 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
+    "BlockStateExplosionMixin",
+    "EntityMixin",
     "ExperienceOrbAccessor",
     "ExperienceOrbMixin",
     "FurnaceRecipesAccessor",
-    "ThrownExperienceBottleMixin"
+    "LevelChunkMixin",
+    "ThrownExperienceBottleMixin",
+    "VehicleExplosionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -35,6 +35,7 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
 
         xp = new PaperXp(new XpSettings(config), new PaperXpStore(this), getServer());
         getServer().getPluginManager().registerEvents(new PaperXpListener(xp, new PaperBottles(this)), this);
+        getServer().getPluginManager().registerEvents(new PaperRemovalListener(xp), this);
         getServer().getScheduler().runTaskTimer(this, new PaperOrbTask(xp), 1L, 1L);
 
         PluginCommand command = getCommand(OdieCraft.MOD_ID);

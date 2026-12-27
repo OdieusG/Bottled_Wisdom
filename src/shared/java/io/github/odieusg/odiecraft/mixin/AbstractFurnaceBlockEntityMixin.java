@@ -18,7 +18,7 @@ public abstract class AbstractFurnaceBlockEntityMixin {
     ) {
         double[] capture = FurnaceXp.CAPTURE.get();
         if (capture != null) {
-            capture[0] += (double) amount * value;
+            capture[0] += amount * value; // float math, like vanilla
             ci.cancel();
         }
     }

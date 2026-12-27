@@ -102,7 +102,7 @@ public final class PaperXp {
     public static double furnaceTally(Furnace furnace) {
         double total = 0;
         for (Map.Entry<CookingRecipe<?>, Integer> entry : furnace.getRecipesUsed().entrySet()) {
-            total += (double) entry.getValue() * entry.getKey().getExperience();
+            total += entry.getValue() * entry.getKey().getExperience(); // float math, like vanilla
         }
         return total;
     }
