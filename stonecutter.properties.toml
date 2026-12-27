@@ -1,0 +1,17 @@
+deps.fabric_loader = "0.20.1"
+
+["1.21.1"]
+
+[fabric."1.21.1"]
+deps.fabric_api = "0.116.19+1.21.1"
+
+[neoforge."1.21.1"]
+deps.neo_loader = "21.1.269"
+
+["26.4.1"]
+
+[fabric."26.4.1"]
+deps.fabric_api = "0.170.1+26.4.1"
+
+[neoforge."26.4.1"]
+deps.neo_loader = "26.4.1.7-beta"

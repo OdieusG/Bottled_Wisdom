@@ -23,3 +23,5 @@ gradle-app.setting
 .idea/
 run/
 *.iml
+/.vscode/
+**/bin/

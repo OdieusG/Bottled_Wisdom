@@ -1,0 +1,14 @@
+stonecutter active "26.4.1-fabric"
+
+plugins {
+    id("net.fabricmc.fabric-loom-remap") version "1.20.2" apply false
+    id("net.fabricmc.fabric-loom") version "1.20.2" apply false
+}
+
+stonecutter parameters {
+    val (version, loader) = current.project.split('-', limit = 2)
+
+    properties {
+        tags(version, loader)
+    }
+}
