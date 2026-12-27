@@ -28,6 +28,7 @@ tasks.shadowJar {
     archiveClassifier.set("shadowed")
     relocate("org.tomlj", "io.github.odieusg.odiecraft.shadow.org.tomlj")
     relocate("org.antlr.v4.runtime", "io.github.odieusg.odiecraft.shadow.org.antlr.v4.runtime")
+    exclude("org/checkerframework/**")
 }
 
 val generatedSourceDirectory = layout.buildDirectory.dir("generated/sources/modMetadata/java")

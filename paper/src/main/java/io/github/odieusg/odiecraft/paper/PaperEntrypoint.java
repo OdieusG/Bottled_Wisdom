@@ -81,6 +81,16 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
             String alias,
             String[] arguments
     ) {
+        if (arguments.length == 1) {
+            String prefix = arguments[0].toLowerCase(Locale.ROOT);
+            List<String> matches = new ArrayList<>();
+            for (String subcommand : List.of("set", "reload")) {
+                if (subcommand.startsWith(prefix)) {
+                    matches.add(subcommand);
+                }
+            }
+            return matches;
+        }
         if (arguments.length == 2 && arguments[0].equalsIgnoreCase("set")) {
             String prefix = arguments[1].toLowerCase(Locale.ROOT);
             List<String> matches = new ArrayList<>();

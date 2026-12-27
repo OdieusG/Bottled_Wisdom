@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public final class OdieCraftCommands {
     private OdieCraftCommands() {
@@ -39,9 +40,40 @@ public final class OdieCraftCommands {
                     ))));
         }
         dispatcher.register(Commands.literal(OdieCraft.MOD_ID)
+                .requires(operatorRequirement())
                 .then(setCommand)
                 .then(Commands.literal("reload")
                         .executes(context -> reload(context.getSource(), config))));
+    }
+
+    private static Predicate<CommandSourceStack> operatorRequirement() {
+        try {
+            Class<?> permissionClass = Class.forName("net.minecraft.server.permissions.Permission");
+            Object gamemaster = Class.forName("net.minecraft.server.permissions.Permissions")
+                    .getField("COMMANDS_GAMEMASTER")
+                    .get(null);
+            Class<?> permissionCheckClass =
+                    Class.forName("net.minecraft.server.permissions.PermissionCheck");
+            Object permissionCheck = Class.forName("net.minecraft.server.permissions.PermissionCheck$Require")
+                    .getConstructor(permissionClass)
+                    .newInstance(gamemaster);
+            Object requirement = Class.forName("net.minecraft.server.permissions.PermissionProviderCheck")
+                    .getConstructor(permissionCheckClass)
+                    .newInstance(permissionCheck);
+            if (requirement instanceof Predicate<?> predicate) {
+                return castRequirement(predicate);
+            }
+            throw new IllegalStateException("Minecraft returned an incompatible command permission check.");
+        } catch (ClassNotFoundException exception) {
+            return OdieCraftCommands::hasOperatorPermission;
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            throw new IllegalStateException("Could not create Minecraft operator command permission check.", exception);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Predicate<CommandSourceStack> castRequirement(Predicate<?> predicate) {
+        return (Predicate<CommandSourceStack>) predicate;
     }
 
     private static int set(
