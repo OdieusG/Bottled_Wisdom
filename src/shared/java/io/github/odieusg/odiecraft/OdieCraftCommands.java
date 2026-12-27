@@ -1,0 +1,129 @@
+package io.github.odieusg.odiecraft;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.github.odieusg.odiecraft.core.ConfigException;
+import io.github.odieusg.odiecraft.core.ConfigManager;
+import io.github.odieusg.odiecraft.core.OdieCraft;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.util.function.Consumer;
+
+public final class OdieCraftCommands {
+    private OdieCraftCommands() {
+    }
+
+    public static void register(
+            CommandDispatcher<CommandSourceStack> dispatcher,
+            ConfigManager config,
+            Consumer<String> logger
+    ) {
+        LiteralArgumentBuilder<CommandSourceStack> setCommand = Commands.literal("set");
+        for (String key : ConfigManager.keys()) {
+            setCommand.then(Commands.literal(key)
+                    .then(Commands.argument(
+                            "value",
+                            stringArgument("greedyString", StringArgumentType.greedyString())
+                    ).executes(context -> set(
+                            context.getSource(),
+                            config,
+                            logger,
+                            key,
+                            StringArgumentType.getString(context, "value")
+                    ))));
+        }
+        dispatcher.register(Commands.literal(OdieCraft.MOD_ID)
+                .then(setCommand)
+                .then(Commands.literal("reload")
+                        .executes(context -> reload(context.getSource(), config))));
+    }
+
+    private static int set(
+            CommandSourceStack source,
+            ConfigManager config,
+            Consumer<String> logger,
+            String key,
+            String value
+    ) {
+        if (!hasOperatorPermission(source)) {
+            source.sendFailure(Component.literal("You do not have permission to use this command."));
+            return 0;
+        }
+        try {
+            Object newValue = config.set(key, value);
+            String displayedValue = ConfigManager.displayValue(newValue);
+            logger.accept("OdieCraft config: " + key + " = " + displayedValue);
+            source.sendSuccess(() -> Component.literal(key + " = " + displayedValue), false);
+            return 1;
+        } catch (ConfigException | IOException exception) {
+            source.sendFailure(Component.literal(exception.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int reload(CommandSourceStack source, ConfigManager config) {
+        if (!hasOperatorPermission(source)) {
+            source.sendFailure(Component.literal("You do not have permission to use this command."));
+            return 0;
+        }
+        try {
+            int changed = config.reload();
+            source.sendSuccess(() -> Component.literal("Reloaded OdieCraft config; "
+                    + changed + " values changed."), false);
+            return 1;
+        } catch (ConfigException | IOException exception) {
+            source.sendFailure(Component.literal(exception.getMessage()));
+            return 0;
+        }
+    }
+
+    private static boolean hasOperatorPermission(CommandSourceStack source) {
+        try {
+            Method numericPermission = source.getClass().getMethod("hasPermission", int.class);
+            return (boolean) numericPermission.invoke(source, 2);
+        } catch (NoSuchMethodException exception) {
+            return hasNamedOperatorPermission(source);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not determine OdieCraft command permission.", exception);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ArgumentType<String> stringArgument(String methodName, ArgumentType<String> legacyArgument) {
+        try {
+            Object argument = Class.forName("net.minecraft.commands.arguments.StringArgument")
+                    .getMethod(methodName)
+                    .invoke(null);
+            if (argument instanceof ArgumentType<?> argumentType) {
+                return (ArgumentType<String>) argumentType;
+            }
+            throw new IllegalStateException("Minecraft returned an incompatible string argument type.");
+        } catch (ClassNotFoundException exception) {
+            return legacyArgument;
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not create the Minecraft string argument type.", exception);
+        }
+    }
+
+    private static boolean hasNamedOperatorPermission(CommandSourceStack source) {
+        try {
+            Class<?> supplier = Class.forName("net.minecraft.server.permissions.PermissionSetSupplier");
+            Object permissionSet = supplier.getMethod("permissions").invoke(source);
+            Class<?> permission = Class.forName("net.minecraft.server.permissions.Permission");
+            Object gamemaster = Class.forName("net.minecraft.server.permissions.Permissions")
+                    .getField("COMMANDS_GAMEMASTER")
+                    .get(null);
+            return (boolean) Class.forName("net.minecraft.server.permissions.PermissionSet")
+                    .getMethod("hasPermission", permission)
+                    .invoke(permissionSet, gamemaster);
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            throw new IllegalStateException("Could not determine OdieCraft operator permission.", exception);
+        }
+    }
+}

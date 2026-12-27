@@ -3,6 +3,8 @@ plugins {
     id("xyz.jpenilla.run-paper") version "3.2.0"
 }
 
+evaluationDependsOn(":core")
+
 val modId = providers.gradleProperty("mod_id").get()
 val modName = providers.gradleProperty("mod_name").get()
 val modVersion = providers.gradleProperty("mod_version").get()
@@ -28,6 +30,7 @@ java {
 
 tasks.processResources {
     val properties = mapOf(
+        "mod_id" to modId,
         "mod_name" to modName,
         "mod_version" to modVersion
     )
@@ -38,9 +41,9 @@ tasks.processResources {
 }
 
 tasks.named<Jar>("jar") {
-    val coreProject = project(":core")
-    dependsOn(":core:classes")
-    from(coreProject.layout.buildDirectory.dir("classes/java/main"))
+    val coreShadowJar = project(":core").tasks.named<Jar>("shadowJar")
+    dependsOn(coreShadowJar)
+    from(coreShadowJar.map { zipTree(it.archiveFile.get().asFile) })
 }
 
 val pluginJar = tasks.named<Jar>("jar").flatMap { it.archiveFile }

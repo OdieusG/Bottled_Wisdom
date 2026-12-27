@@ -2,6 +2,8 @@ plugins {
     id("net.neoforged.moddev") version "2.0.152"
 }
 
+evaluationDependsOn(":core")
+
 val minecraftVersion = sc.current.version
 val javaVersion = if (minecraftVersion == "1.21.1") 21 else 25
 val modId = providers.gradleProperty("mod_id").get()
@@ -105,7 +107,7 @@ tasks.processResources {
 }
 
 tasks.named<Jar>("jar") {
-    val coreProject = project(":core")
-    dependsOn(":core:classes")
-    from(coreProject.layout.buildDirectory.dir("classes/java/main"))
+    val coreShadowJar = project(":core").tasks.named<Jar>("shadowJar")
+    dependsOn(coreShadowJar)
+    from(coreShadowJar.map { zipTree(it.archiveFile.get().asFile) })
 }

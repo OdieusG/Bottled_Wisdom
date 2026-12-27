@@ -1,11 +1,33 @@
 plugins {
     `java-library`
+    id("com.gradleup.shadow") version "9.2.2"
 }
 
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("org.tomlj:tomlj:1.1.1")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.shadowJar {
+    archiveClassifier.set("shadowed")
+    relocate("org.tomlj", "io.github.odieusg.odiecraft.shadow.org.tomlj")
+    relocate("org.antlr.v4.runtime", "io.github.odieusg.odiecraft.shadow.org.antlr.v4.runtime")
 }
 
 val generatedSourceDirectory = layout.buildDirectory.dir("generated/sources/modMetadata/java")

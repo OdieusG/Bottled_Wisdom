@@ -4,4 +4,11 @@ A Minecraft mod for Paper, Fabric and NeoForge (Minecraft 1.21.1 to latest). On 
 
 ## Features
 
-- XP storage: furnaces, smokers and blast furnaces store smelting XP, and hoppers, chests and barrels soak up nearby XP orbs. Right-click the block with an empty glass bottle to fill a Bottle o' Enchanting holding the exact stored amount, up to 100 XP per bottle.
+- XP storage is registered with a shared configuration, but gameplay behavior is not implemented yet.
+
+## Configuration
+
+Fabric and NeoForge create `config/odiecraft.toml`. Paper creates `plugins/OdieCraft/config.toml`.
+Operators can change a value with `/odiecraft set <section.key> <value>` and reload the file with
+`/odiecraft reload`. Changes apply immediately; invalid values are rejected without replacing the
+current configuration.
