@@ -11,3 +11,6 @@ commands:
 permissions:
   ${mod_id}.admin:
     default: op
+  ${mod_id}.fill:
+    description: Fill XP bottles when xp_storage.who_can_fill is "permission".
+    default: op
