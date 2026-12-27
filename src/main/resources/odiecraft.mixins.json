@@ -6,10 +6,12 @@
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
     "BlockStateExplosionMixin",
+    "DispenserBlockMixin",
     "EntityMixin",
     "ExperienceOrbAccessor",
     "ExperienceOrbMixin",
     "FurnaceRecipesAccessor",
+    "HopperBlockEntityMixin",
     "LevelChunkMixin",
     "ThrownExperienceBottleMixin",
     "VehicleExplosionMixin"

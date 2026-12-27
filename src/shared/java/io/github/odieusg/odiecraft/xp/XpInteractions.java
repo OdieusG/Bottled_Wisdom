@@ -29,7 +29,8 @@ public final class XpInteractions {
             return false;
         }
         if (isShowAmountClick(player, hand)) {
-            player.sendSystemMessage(amountMessage(XpAccess.stored(blockEntity, level)), true);
+            player.sendSystemMessage(amountMessage(XpAccess.stored(blockEntity, level),
+                    XpAccess.capacity(blockEntity, level)), true);
             return true;
         }
         if (isFillClick(player, hand)) {
@@ -48,7 +49,8 @@ public final class XpInteractions {
             return false;
         }
         if (isShowAmountClick(player, hand)) {
-            player.sendSystemMessage(amountMessage(XpAccess.stored(entity)), true);
+            player.sendSystemMessage(amountMessage(XpAccess.stored(entity),
+                    OdieCraftRuntime.settings().maxStoredPerBlock()), true);
             return true;
         }
         if (isFillClick(player, hand)) {
@@ -94,7 +96,7 @@ public final class XpInteractions {
                 && player.getOffhandItem().isEmpty();
     }
 
-    public static Component amountMessage(int stored) {
-        return Component.literal("Stored XP: " + stored + " / " + OdieCraftRuntime.settings().maxStoredPerBlock());
+    public static Component amountMessage(int stored, int capacity) {
+        return Component.literal("Stored XP: " + stored + " / " + capacity);
     }
 }

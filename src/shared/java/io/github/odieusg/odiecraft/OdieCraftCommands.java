@@ -152,8 +152,9 @@ public final class OdieCraftCommands {
             return value;
         }
         int stored = XpAccess.stored(blockEntity, level);
+        int capacity = XpAccess.capacity(blockEntity, level);
         source.sendSuccess(() -> Component.literal("Stored XP at " + where + ": " + stored
-                + " / " + OdieCraftRuntime.settings().maxStoredPerBlock()), false);
+                + " / " + capacity), false);
         return stored;
     }
 

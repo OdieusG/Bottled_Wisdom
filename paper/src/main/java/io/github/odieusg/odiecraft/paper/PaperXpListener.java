@@ -41,7 +41,7 @@ public final class PaperXpListener implements Listener {
         }
         Player player = event.getPlayer();
         if (isShowAmountClick(player, event.getHand())) {
-            player.sendActionBar(Component.text(xp.amountMessage(xp.stored(block))));
+            player.sendActionBar(Component.text(xp.amountMessage(xp.stored(block), xp.capacity(block))));
             event.setCancelled(true);
             return;
         }
@@ -58,7 +58,7 @@ public final class PaperXpListener implements Listener {
         }
         Player player = event.getPlayer();
         if (isShowAmountClick(player, event.getHand())) {
-            player.sendActionBar(Component.text(xp.amountMessage(xp.stored(event.getRightClicked()))));
+            player.sendActionBar(Component.text(xp.amountMessage(xp.stored(event.getRightClicked()), xp.settings().maxStoredPerBlock())));
             event.setCancelled(true);
             return;
         }

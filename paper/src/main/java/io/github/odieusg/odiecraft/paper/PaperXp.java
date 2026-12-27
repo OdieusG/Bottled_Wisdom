@@ -3,7 +3,9 @@ package io.github.odieusg.odiecraft.paper;
 import io.github.odieusg.odiecraft.core.XpMath;
 import io.github.odieusg.odiecraft.core.XpSettings;
 import org.bukkit.Server;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Furnace;
 import org.bukkit.block.Lectern;
@@ -11,6 +13,7 @@ import org.bukkit.block.TileState;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Vehicle;
 import org.bukkit.inventory.CookingRecipe;
+import org.bukkit.inventory.DoubleChestInventory;
 import org.bukkit.inventory.InventoryHolder;
 
 import java.util.Map;
@@ -62,7 +65,51 @@ public final class PaperXp {
         return !settings.isExcluded(entity.getType().getKey().toString());
     }
 
+    /** The other half of a double chest when the halves share one pool, otherwise null. */
+    public Block pooledPartner(Block block) {
+        if (!settings.doubleChestSharedPool() || !(block.getState(false) instanceof Chest chest)) {
+            return null;
+        }
+        if (!(chest.getInventory() instanceof DoubleChestInventory inventory)) {
+            return null;
+        }
+        Location left = inventory.getLeftSide().getLocation();
+        Location right = inventory.getRightSide().getLocation();
+        if (left == null || right == null) {
+            return null;
+        }
+        Block other = left.getBlock().equals(block) ? right.getBlock() : left.getBlock();
+        return other.equals(block) ? null : other;
+    }
+
+    public int capacity(Block block) {
+        int cap = settings.maxStoredPerBlock();
+        return pooledPartner(block) != null ? XpMath.add(cap, cap) : cap;
+    }
+
+    /** Adds up to {@code amount} XP, filling a double chest's other half when this one is full. */
+    public int add(Block block, int amount) {
+        int cap = settings.maxStoredPerBlock();
+        int added = Math.min(amount, XpMath.room(store.get(block), cap));
+        if (added > 0) {
+            store.set(block, store.get(block) + added);
+        }
+        Block partner = pooledPartner(block);
+        if (partner != null && added < amount) {
+            int more = Math.min(amount - added, XpMath.room(store.get(partner), cap));
+            if (more > 0) {
+                store.set(partner, store.get(partner) + more);
+                added += more;
+            }
+        }
+        return added;
+    }
+
     public int stored(Block block) {
+        Block partner = pooledPartner(block);
+        if (partner != null) {
+            return XpMath.add(store.get(block), store.get(partner));
+        }
         int own = store.get(block);
         if (block.getState(false) instanceof Furnace furnace && settings.furnacesStoreSmeltingXp()) {
             own = XpMath.add(own, (int) Math.floor(furnaceTally(furnace)));
@@ -87,6 +134,14 @@ public final class PaperXp {
         if (taken > 0) {
             store.set(block, store.get(block) - taken);
         }
+        Block partner = pooledPartner(block);
+        if (partner != null && taken < max) {
+            int more = XpMath.bottleTake(store.get(partner), max - taken);
+            if (more > 0) {
+                store.set(partner, store.get(partner) - more);
+                taken += more;
+            }
+        }
         return taken;
     }
 
@@ -107,7 +162,7 @@ public final class PaperXp {
         return total;
     }
 
-    public String amountMessage(int stored) {
-        return "Stored XP: " + stored + " / " + settings.maxStoredPerBlock();
+    public String amountMessage(int stored, int capacity) {
+        return "Stored XP: " + stored + " / " + capacity;
     }
 }

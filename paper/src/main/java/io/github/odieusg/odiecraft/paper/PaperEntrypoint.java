@@ -36,6 +36,7 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
         xp = new PaperXp(new XpSettings(config), new PaperXpStore(this), getServer());
         getServer().getPluginManager().registerEvents(new PaperXpListener(xp, new PaperBottles(this)), this);
         getServer().getPluginManager().registerEvents(new PaperRemovalListener(xp), this);
+        getServer().getPluginManager().registerEvents(new PaperTransferListener(xp, new PaperBottles(this)), this);
         getServer().getScheduler().runTaskTimer(this, new PaperOrbTask(xp), 1L, 1L);
 
         PluginCommand command = getCommand(OdieCraft.MOD_ID);
@@ -125,7 +126,7 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
             return;
         }
         sender.sendMessage(Component.text("Stored XP at " + where + ": "
-                + xp.stored(block) + " / " + xp.settings().maxStoredPerBlock()));
+                + xp.stored(block) + " / " + xp.capacity(block)));
     }
 
     private void entityXp(CommandSender sender, String[] arguments) {
