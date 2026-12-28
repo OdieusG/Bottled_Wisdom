@@ -14,7 +14,8 @@ val modName = providers.gradleProperty("mod_name").get()
 val modVersion = providers.gradleProperty("mod_version").get()
 val neoForgeVersion = sc.properties["deps.neo_loader"]
 
-version = "$modVersion+$minecraftVersion"
+// Jar names carry the Minecraft range the jar covers, e.g. odiecraft-neoforge-0.1.0+1.21.2-1.21.4.jar.
+version = "$modVersion+" + (if (mcMin == mcMax) mcMin else "$mcMin-$mcMax")
 base.archivesName.set("$modId-neoforge")
 
 sourceSets {
@@ -122,4 +123,11 @@ tasks.named<Jar>("jar") {
     val coreShadowJar = project(":core").tasks.named<Jar>("shadowJar")
     dependsOn(coreShadowJar)
     from(coreShadowJar.map { zipTree(it.archiveFile.get().asFile) })
+}
+
+// Copies the finished jar into build/release at the root (run ./gradlew release).
+tasks.register<Copy>("releaseJar") {
+    dependsOn(":cleanRelease")
+    from(tasks.named("jar"))
+    into(rootProject.layout.buildDirectory.dir("release"))
 }

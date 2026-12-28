@@ -12,3 +12,15 @@ stonecutter parameters {
         tags(version, loader)
     }
 }
+
+// ./gradlew release builds every jar and puts the finished ones in build/release.
+val cleanRelease = tasks.register<Delete>("cleanRelease") {
+    delete(layout.buildDirectory.dir("release"))
+}
+
+tasks.register("release") {
+    group = "build"
+    description = "Builds every Paper, Fabric and NeoForge jar into build/release."
+    dependsOn(":paper:releaseJar")
+    dependsOn(subprojects.filter { it.name.endsWith("-fabric") || it.name.endsWith("-neoforge") }.map { "${it.path}:releaseJar" })
+}

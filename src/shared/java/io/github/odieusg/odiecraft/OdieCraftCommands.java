@@ -1,8 +1,6 @@
 package io.github.odieusg.odiecraft;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.odieusg.odiecraft.core.ConfigException;
 import io.github.odieusg.odiecraft.core.ConfigManager;
@@ -22,9 +20,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 public final class OdieCraftCommands {
     private OdieCraftCommands() {
@@ -40,17 +36,17 @@ public final class OdieCraftCommands {
             setCommand.then(Commands.literal(key)
                     .then(Commands.argument(
                             "value",
-                            stringArgument("greedyString", StringArgumentType.greedyString())
+                            Compat.greedyString()
                     ).executes(context -> set(
                             context.getSource(),
                             config,
                             logger,
                             key,
-                            StringArgumentType.getString(context, "value")
+                            context.getArgument("value", String.class)
                     ))));
         }
         dispatcher.register(Commands.literal(OdieCraft.MOD_ID)
-                .requires(operatorRequirement())
+                .requires(Compat.operatorRequirement())
                 .then(setCommand)
                 .then(Commands.literal("reload")
                         .executes(context -> reload(context.getSource(), config)))
@@ -79,36 +75,6 @@ public final class OdieCraftCommands {
                                                 )))))));
     }
 
-    private static Predicate<CommandSourceStack> operatorRequirement() {
-        try {
-            Class<?> permissionClass = Class.forName("net.minecraft.server.permissions.Permission");
-            Object gamemaster = Class.forName("net.minecraft.server.permissions.Permissions")
-                    .getField("COMMANDS_GAMEMASTER")
-                    .get(null);
-            Class<?> permissionCheckClass =
-                    Class.forName("net.minecraft.server.permissions.PermissionCheck");
-            Object permissionCheck = Class.forName("net.minecraft.server.permissions.PermissionCheck$Require")
-                    .getConstructor(permissionClass)
-                    .newInstance(gamemaster);
-            Object requirement = Class.forName("net.minecraft.server.permissions.PermissionProviderCheck")
-                    .getConstructor(permissionCheckClass)
-                    .newInstance(permissionCheck);
-            if (requirement instanceof Predicate<?> predicate) {
-                return castRequirement(predicate);
-            }
-            throw new IllegalStateException("Minecraft returned an incompatible command permission check.");
-        } catch (ClassNotFoundException exception) {
-            return OdieCraftCommands::hasOperatorPermission;
-        } catch (ReflectiveOperationException | LinkageError exception) {
-            throw new IllegalStateException("Could not create Minecraft operator command permission check.", exception);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Predicate<CommandSourceStack> castRequirement(Predicate<?> predicate) {
-        return (Predicate<CommandSourceStack>) predicate;
-    }
-
     private static int set(
             CommandSourceStack source,
             ConfigManager config,
@@ -116,7 +82,7 @@ public final class OdieCraftCommands {
             String key,
             String value
     ) {
-        if (!hasOperatorPermission(source)) {
+        if (!Compat.isOperator(source)) {
             source.sendFailure(Component.literal("You do not have permission to use this command."));
             return 0;
         }
@@ -182,7 +148,7 @@ public final class OdieCraftCommands {
     }
 
     private static int reload(CommandSourceStack source, ConfigManager config) {
-        if (!hasOperatorPermission(source)) {
+        if (!Compat.isOperator(source)) {
             source.sendFailure(Component.literal("You do not have permission to use this command."));
             return 0;
         }
@@ -194,50 +160,6 @@ public final class OdieCraftCommands {
         } catch (ConfigException | IOException exception) {
             source.sendFailure(Component.literal(exception.getMessage()));
             return 0;
-        }
-    }
-
-    private static boolean hasOperatorPermission(CommandSourceStack source) {
-        try {
-            Method numericPermission = source.getClass().getMethod("hasPermission", int.class);
-            return (boolean) numericPermission.invoke(source, 2);
-        } catch (NoSuchMethodException exception) {
-            return hasNamedOperatorPermission(source);
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Could not determine OdieCraft command permission.", exception);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static ArgumentType<String> stringArgument(String methodName, ArgumentType<String> legacyArgument) {
-        try {
-            Object argument = Class.forName("net.minecraft.commands.arguments.StringArgument")
-                    .getMethod(methodName)
-                    .invoke(null);
-            if (argument instanceof ArgumentType<?> argumentType) {
-                return (ArgumentType<String>) argumentType;
-            }
-            throw new IllegalStateException("Minecraft returned an incompatible string argument type.");
-        } catch (ClassNotFoundException exception) {
-            return legacyArgument;
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Could not create the Minecraft string argument type.", exception);
-        }
-    }
-
-    private static boolean hasNamedOperatorPermission(CommandSourceStack source) {
-        try {
-            Class<?> supplier = Class.forName("net.minecraft.server.permissions.PermissionSetSupplier");
-            Object permissionSet = supplier.getMethod("permissions").invoke(source);
-            Class<?> permission = Class.forName("net.minecraft.server.permissions.Permission");
-            Object gamemaster = Class.forName("net.minecraft.server.permissions.Permissions")
-                    .getField("COMMANDS_GAMEMASTER")
-                    .get(null);
-            return (boolean) Class.forName("net.minecraft.server.permissions.PermissionSet")
-                    .getMethod("hasPermission", permission)
-                    .invoke(permissionSet, gamemaster);
-        } catch (ReflectiveOperationException | LinkageError exception) {
-            throw new IllegalStateException("Could not determine OdieCraft operator permission.", exception);
         }
     }
 }

@@ -14,7 +14,8 @@ config="odiecraft.mixins.json"
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[${neoforge_version},)"
+# Any NeoForge build works; the minecraft range below decides which versions load the jar.
+versionRange="[1,)"
 ordering="NONE"
 side="BOTH"
 

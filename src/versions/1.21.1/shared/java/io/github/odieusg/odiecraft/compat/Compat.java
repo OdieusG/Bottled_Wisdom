@@ -1,5 +1,9 @@
 package io.github.odieusg.odiecraft.compat;
 
+import java.util.function.Predicate;
+import net.minecraft.commands.CommandSourceStack;
+import com.mojang.brigadier.arguments.StringArgumentType;
+
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.nbt.CompoundTag;
@@ -20,5 +24,18 @@ public final class Compat {
 
     public static ArgumentType<Integer> intArg(int min) {
         return IntegerArgumentType.integer(min);
+    }
+
+    /** Who may use the operator-only /odiecraft commands (permission level 2, like vanilla). */
+    public static Predicate<CommandSourceStack> operatorRequirement() {
+        return Compat::isOperator;
+    }
+
+    public static boolean isOperator(CommandSourceStack source) {
+        return source.hasPermission(2);
+    }
+
+    public static ArgumentType<String> greedyString() {
+        return StringArgumentType.greedyString();
     }
 }

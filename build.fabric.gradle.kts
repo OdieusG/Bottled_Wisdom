@@ -16,7 +16,8 @@ val modVersion = providers.gradleProperty("mod_version").get()
 val fabricLoaderVersion = sc.properties["deps.fabric_loader"]
 val fabricApiVersion = sc.properties["deps.fabric_api"]
 
-version = "$modVersion+$minecraftVersion"
+// Jar names carry the Minecraft range the jar covers, e.g. odiecraft-fabric-0.1.0+1.21.2-1.21.4.jar.
+version = "$modVersion+" + (if (mcMin == mcMax) mcMin else "$mcMin-$mcMax")
 base.archivesName.set("$modId-fabric")
 
 sourceSets {
@@ -114,4 +115,12 @@ tasks.named<Jar>("jar") {
     val coreShadowJar = project(":core").tasks.named<Jar>("shadowJar")
     dependsOn(coreShadowJar)
     from(coreShadowJar.map { zipTree(it.archiveFile.get().asFile) })
+}
+
+// Copies the finished jar into build/release at the root (run ./gradlew release).
+tasks.register<Copy>("releaseJar") {
+    dependsOn(":cleanRelease")
+    // remapJar makes the finished jar on 1.21.x; 26.x has no remapping, so it's jar.
+    from(if ("remapJar" in tasks.names) tasks.named("remapJar") else tasks.named("jar"))
+    into(rootProject.layout.buildDirectory.dir("release"))
 }

@@ -46,10 +46,22 @@ tasks.named<Jar>("jar") {
     from(coreShadowJar.map { zipTree(it.archiveFile.get().asFile) })
 }
 
-val pluginJar = tasks.named<Jar>("jar").flatMap { it.archiveFile }
-
 // Test servers, one per Minecraft version the plugin is checked on: runPaper1211, runPaper2641, ...
 val paperTestVersions = listOf("1.21.1", "1.21.4", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4.1")
+
+// One Paper jar covers every tested version: odiecraft-paper-0.1.0+1.21.1-26.4.1.jar.
+tasks.named<Jar>("jar") {
+    archiveVersion.set("$modVersion+${paperTestVersions.first()}-${paperTestVersions.last()}")
+}
+
+val pluginJar = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+
+// Copies the finished jar into build/release at the root (run ./gradlew release).
+tasks.register<Copy>("releaseJar") {
+    dependsOn(":cleanRelease")
+    from(pluginJar)
+    into(rootProject.layout.buildDirectory.dir("release"))
+}
 for (testVersion in paperTestVersions) {
     tasks.register<xyz.jpenilla.runpaper.task.RunServer>("runPaper" + testVersion.replace(".", "")) {
         minecraftVersion(testVersion)
