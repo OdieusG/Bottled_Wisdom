@@ -32,8 +32,8 @@ class ConfigManagerTest {
         assertTrue(contents.contains("# Enable the XP storage feature.\nenabled = true"));
         assertTrue(contents.contains("# Maximum XP stored in one bottle.\nmax_per_bottle = 100"));
         assertTrue(contents.contains("# Block or entity ids excluded from XP storage.\nexclude = []"));
-        assertEquals(21, ConfigManager.keys().size());
-        assertEquals(21, contents.lines().filter(line -> line.startsWith("# ")).count());
+        assertEquals(24, ConfigManager.keys().size());
+        assertEquals(24, contents.lines().filter(line -> line.startsWith("# ")).count());
     }
 
     @Test
@@ -91,7 +91,7 @@ class ConfigManagerTest {
         assertEquals(42L, config.get("xp_storage.max_per_bottle"));
         assertEquals(500L, config.get("xp_storage.max_stored_per_block"));
         assertTrue(Files.readString(file).contains("max_stored_per_block = 500"));
-        assertEquals(21, Files.readString(file).lines().filter(line -> line.startsWith("# ")).count());
+        assertEquals(24, Files.readString(file).lines().filter(line -> line.startsWith("# ")).count());
     }
 
     @ParameterizedTest

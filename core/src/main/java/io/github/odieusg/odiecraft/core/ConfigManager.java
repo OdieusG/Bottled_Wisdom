@@ -308,6 +308,10 @@ public final class ConfigManager {
         addBoolean(settings, "dispensers_fill_bottles", true, "Allow dispensers to fill bottles.");
         addBoolean(settings, "double_chest_shared_pool", true, "Share stored XP between both halves of a double chest.");
         addBoolean(settings, "action_bar", true, "Show XP storage feedback in the action bar.");
+        addBoolean(settings, "sneak_look_popup", true,
+                "Show a container's stored XP on the action bar while a player sneaks and looks at it.");
+        addBoolean(settings, "anvil_combine", true, "Allow combining two filled bottles into one in an anvil.");
+        addInteger(settings, "anvil_combine_cost", 1, 1, 39, "Level cost to combine two filled bottles in an anvil.");
         addBoolean(settings, "xp_command", true, "Enable the XP storage command.");
         return Collections.unmodifiableMap(settings);
     }

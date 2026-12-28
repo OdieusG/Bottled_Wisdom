@@ -5,6 +5,8 @@ A Minecraft mod for Paper, Fabric, NeoForge and Forge (Minecraft 1.21.1 to lates
 ## Features
 
 - **XP storage:** containers keep XP. Furnaces, smokers and blast furnaces hold their smelting XP; chests, barrels, hoppers, shulker boxes, dispensers and other containers (including chest minecarts and chest boats) soak up XP orbs nearby. Sneak right-click a container with a glass bottle to fill a drinkable Bottle o' Enchanting with the exact amount (drink it to get the XP back), or with an empty hand to see how much it holds. Breaking a container drops its XP, explosions drop part of it, hoppers pass XP along and dispensers with glass bottles fill them.
+- Sneaking and looking at a container shows its stored XP above the hotbar.
+- Two filled bottles combine into one in an anvil (1 level by default), as long as the total fits in one bottle.
 - Operators can check or set a block's XP with `/bottledwisdom xp <x y z> [set <amount>]` or an entity's with `/bottledwisdom xp entity <target> [set <amount>]`.
 
 ## Configuration

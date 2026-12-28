@@ -32,6 +32,9 @@ public final class XpSettings {
     public boolean dispensersFillBottles() { return bool("dispensers_fill_bottles"); }
     public boolean doubleChestSharedPool() { return bool("double_chest_shared_pool"); }
     public boolean actionBar() { return bool("action_bar"); }
+    public boolean sneakLookPopup() { return bool("sneak_look_popup"); }
+    public boolean anvilCombine() { return bool("anvil_combine"); }
+    public int anvilCombineCost() { return integer("anvil_combine_cost"); }
     public boolean xpCommand() { return bool("xp_command"); }
 
     @SuppressWarnings("unchecked")

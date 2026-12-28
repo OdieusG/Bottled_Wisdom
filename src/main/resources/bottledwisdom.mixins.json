@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
+    "AnvilMenuMixin",
     "BlockStateExplosionMixin",
     "DispenserBlockMixin",
     "EntityMixin",
@@ -12,8 +13,10 @@
     "ExperienceOrbMixin",
     "FurnaceRecipesAccessor",
     "HopperBlockEntityMixin",
+    "ItemCombinerMenuAccessor",
     "LevelChunkMixin",
     "LivingEntityDrinkMixin",
+    "MinecraftServerTickMixin",
     "ThrownExperienceBottleMixin",
     "VehicleExplosionMixin"
   ],
