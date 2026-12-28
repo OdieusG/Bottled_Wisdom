@@ -26,8 +26,8 @@ tasks.test {
 
 tasks.shadowJar {
     archiveClassifier.set("shadowed")
-    relocate("org.tomlj", "io.github.odieusg.odiecraft.shadow.org.tomlj")
-    relocate("org.antlr.v4.runtime", "io.github.odieusg.odiecraft.shadow.org.antlr.v4.runtime")
+    relocate("org.tomlj", "io.github.odieusg.bottledwisdom.shadow.org.tomlj")
+    relocate("org.antlr.v4.runtime", "io.github.odieusg.bottledwisdom.shadow.org.antlr.v4.runtime")
     exclude("org/checkerframework/**")
 }
 
@@ -54,18 +54,18 @@ val generateModMetadata = tasks.register("generateModMetadata") {
         }
 
         val sourceFile = generatedSourceDirectory.get()
-            .file("io/github/odieusg/odiecraft/core/OdieCraft.java")
+            .file("io/github/odieusg/bottledwisdom/core/BottledWisdom.java")
             .asFile
         sourceFile.parentFile.mkdirs()
         sourceFile.writeText(
             """
-            package io.github.odieusg.odiecraft.core;
+            package io.github.odieusg.bottledwisdom.core;
 
-            public final class OdieCraft {
+            public final class BottledWisdom {
                 public static final String MOD_ID = "${modId.get()}";
                 public static final String MOD_NAME = "${modName.get()}";
 
-                private OdieCraft() {
+                private BottledWisdom() {
                 }
 
                 public static String loadMessage(String loader, String minecraftVersion) {

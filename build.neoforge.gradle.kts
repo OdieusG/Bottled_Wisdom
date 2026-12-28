@@ -38,12 +38,12 @@ val generateBuildInfo = tasks.register("generateBuildInfo") {
 
     doLast {
         val sourceFile = generatedBuildInfoDirectory.get()
-            .file("io/github/odieusg/odiecraft/BuildInfo.java")
+            .file("io/github/odieusg/bottledwisdom/BuildInfo.java")
             .asFile
         sourceFile.parentFile.mkdirs()
         sourceFile.writeText(
             """
-            package io.github.odieusg.odiecraft;
+            package io.github.odieusg.bottledwisdom;
 
             public final class BuildInfo {
                 public static final String MINECRAFT_VERSION = "$minecraftVersion";
