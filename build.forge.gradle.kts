@@ -59,6 +59,35 @@ val generateBuildInfo = tasks.register("generateBuildInfo") {
     }
 }
 
+// Forge turns every mod jar into a resource and data pack and needs pack.mcmeta in it, with the
+// pack format of the Minecraft versions the jar covers (formats from Forge's example projects).
+val packFormatFields = mapOf(
+    "1.21.1" to "\"pack_format\": 34",
+    "1.21.4" to "\"pack_format\": 46, \"supported_formats\": [42, 46]",
+    "1.21.5" to "\"pack_format\": 55",
+    "1.21.8" to "\"pack_format\": 64, \"supported_formats\": [63, 64]",
+    "1.21.10" to "\"min_format\": 88, \"max_format\": 88",
+    "1.21.11" to "\"min_format\": [94, 1], \"max_format\": 94",
+    "26.1.2" to "\"min_format\": [101, 1], \"max_format\": 101",
+    "26.2" to "\"min_format\": [107, 1], \"max_format\": 107",
+    "26.3" to "\"min_format\": 121, \"max_format\": 121",
+    "26.4.1" to "\"min_format\": 129, \"max_format\": 129"
+)
+val generatedPackDirectory = layout.buildDirectory.dir("generated/resources/packMeta")
+val generatePackMeta = tasks.register("generatePackMeta") {
+    val fields = packFormatFields[minecraftVersion]
+        ?: throw GradleException("No Forge pack format listed for Minecraft $minecraftVersion")
+    inputs.property("fields", fields)
+    outputs.dir(generatedPackDirectory)
+    doLast {
+        val file = generatedPackDirectory.get().file("pack.mcmeta").asFile
+        file.parentFile.mkdirs()
+        file.writeText("{\n  \"pack\": {\n    \"description\": \"$modName resources\",\n    $fields\n  }\n}\n")
+    }
+}
+sourceSets.main.get().resources.srcDir(generatedPackDirectory)
+tasks.processResources { dependsOn(generatePackMeta) }
+
 minecraft {
     // 1.21.x is obfuscated, so it builds against Mojang's official names; 26.1 and later ship unobfuscated.
     if (minecraftVersion.startsWith("1.")) {
