@@ -49,3 +49,5 @@ Players don't install anything. Minecraft 1.21.x servers run on Java 21; 26.x se
 ## Building
 
 `./gradlew release` builds every jar into `build/release`.
+
+Publishing a release on GitHub runs the **Release jars** workflow, which builds every jar and attaches it to that release. It can also be run by hand from the Actions tab for an existing release tag.
