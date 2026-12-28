@@ -48,20 +48,15 @@ tasks.named<Jar>("jar") {
 
 val pluginJar = tasks.named<Jar>("jar").flatMap { it.archiveFile }
 
-tasks.register<xyz.jpenilla.runpaper.task.RunServer>("runPaper1211") {
-    minecraftVersion("1.21.1")
-    runDirectory(rootProject.file("run/paper/1.21.1"))
-    pluginJars(pluginJar)
-    javaLauncher = javaToolchains.launcherFor {
-        languageVersion.set(JavaLanguageVersion.of(21))
-    }
-}
-
-tasks.register<xyz.jpenilla.runpaper.task.RunServer>("runPaper2641") {
-    minecraftVersion("26.4.1")
-    runDirectory(rootProject.file("run/paper/26.4.1"))
-    pluginJars(pluginJar)
-    javaLauncher = javaToolchains.launcherFor {
-        languageVersion.set(JavaLanguageVersion.of(25))
+// Test servers, one per Minecraft version the plugin is checked on: runPaper1211, runPaper2641, ...
+val paperTestVersions = listOf("1.21.1", "1.21.4", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4.1")
+for (testVersion in paperTestVersions) {
+    tasks.register<xyz.jpenilla.runpaper.task.RunServer>("runPaper" + testVersion.replace(".", "")) {
+        minecraftVersion(testVersion)
+        runDirectory(rootProject.file("run/paper/$testVersion"))
+        pluginJars(pluginJar)
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(if (testVersion.startsWith("1.")) 21 else 25))
+        }
     }
 }

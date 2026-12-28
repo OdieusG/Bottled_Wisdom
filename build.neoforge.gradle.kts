@@ -5,7 +5,10 @@ plugins {
 evaluationDependsOn(":core")
 
 val minecraftVersion = sc.current.version
-val javaVersion = if (minecraftVersion == "1.21.1") 21 else 25
+// Minecraft 1.21.x runs on Java 21; 26.1 and later need Java 25.
+val javaVersion = if (minecraftVersion.startsWith("1.")) 21 else 25
+val mcMin = sc.properties["mc.min"]
+val mcMax = sc.properties["mc.max"]
 val modId = providers.gradleProperty("mod_id").get()
 val modName = providers.gradleProperty("mod_name").get()
 val modVersion = providers.gradleProperty("mod_version").get()
@@ -81,7 +84,8 @@ neoForge {
     }
 }
 
-if (minecraftVersion == "1.21.1") {
+// NeoForge before 1.21.9 needs core on its extra runtime classpath; later versions removed it.
+if (minecraftVersion in setOf("1.21.1", "1.21.4", "1.21.8")) {
     dependencies {
         add("additionalRuntimeClasspath", project(":core"))
     }
@@ -104,6 +108,8 @@ tasks.processResources {
         "mod_name" to modName,
         "mod_version" to version.toString(),
         "minecraft_version" to minecraftVersion,
+        // NeoForge rejects a range like [1.21.1,1.21.1]; a single version is written [1.21.1].
+        "mc_range" to if (mcMin == mcMax) "[$mcMin]" else "[$mcMin,$mcMax]",
         "neoforge_version" to neoForgeVersion
     )
     inputs.properties(properties)

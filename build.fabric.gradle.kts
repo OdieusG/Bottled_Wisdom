@@ -5,7 +5,10 @@ plugins {
 evaluationDependsOn(":core")
 
 val minecraftVersion = sc.current.version
-val javaVersion = if (minecraftVersion == "1.21.1") 21 else 25
+// Minecraft 1.21.x runs on Java 21; 26.1 and later need Java 25.
+val javaVersion = if (minecraftVersion.startsWith("1.")) 21 else 25
+val mcMin = sc.properties["mc.min"]
+val mcMax = sc.properties["mc.max"]
 val fabricRunDirectory = rootProject.file("run/fabric/${project.name.removeSuffix("-fabric")}")
 val modId = providers.gradleProperty("mod_id").get()
 val modName = providers.gradleProperty("mod_name").get()
@@ -96,6 +99,8 @@ tasks.processResources {
         "mod_name" to modName,
         "mod_version" to version.toString(),
         "minecraft_version" to minecraftVersion,
+        "mc_min" to mcMin,
+        "mc_max" to mcMax,
         "fabric_loader_version" to fabricLoaderVersion,
         "java_version" to javaVersion.toString()
     )
