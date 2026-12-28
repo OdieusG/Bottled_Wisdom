@@ -13,13 +13,16 @@ import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 
 /** XP moving between blocks: hopper chains and dispensers filling bottles. */
 public final class PaperTransferListener implements Listener {
+    private final Plugin plugin;
     private final PaperXp xp;
     private final PaperBottles bottles;
 
-    public PaperTransferListener(PaperXp xp, PaperBottles bottles) {
+    public PaperTransferListener(Plugin plugin, PaperXp xp, PaperBottles bottles) {
+        this.plugin = plugin;
         this.xp = xp;
         this.bottles = bottles;
     }
@@ -68,9 +71,7 @@ public final class PaperTransferListener implements Listener {
         if (!xp.canStore(target) || xp.stored(target) < 1) {
             return;
         }
-        Inventory inventory = dispenser.getInventory();
-        int slot = inventory.first(Material.GLASS_BOTTLE);
-        if (slot < 0) {
+        if (dispenser.getInventory().first(Material.GLASS_BOTTLE) < 0) {
             return;
         }
         int amount = xp.take(target, settings.maxPerBottle());
@@ -78,6 +79,22 @@ public final class PaperTransferListener implements Listener {
             return;
         }
         event.setCancelled(true);
+        // Swap the bottle on the next tick: some Paper builds rewrite the dispenser's slots after a
+        // cancelled dispense, which lost a bottle added during the event.
+        plugin.getServer().getScheduler().runTask(plugin, () -> fillBottle(block, target, amount));
+    }
+
+    private void fillBottle(Block block, Block target, int amount) {
+        if (!(block.getState(false) instanceof Dispenser dispenser)) {
+            xp.add(target, amount);
+            return;
+        }
+        Inventory inventory = dispenser.getInventory();
+        int slot = inventory.first(Material.GLASS_BOTTLE);
+        if (slot < 0) {
+            xp.add(target, amount);
+            return;
+        }
         ItemStack glass = inventory.getItem(slot);
         glass.setAmount(glass.getAmount() - 1);
         inventory.setItem(slot, glass.getAmount() > 0 ? glass : null);

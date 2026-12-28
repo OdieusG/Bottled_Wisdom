@@ -14,6 +14,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.ExpBottleEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
@@ -74,6 +75,19 @@ public final class PaperXpListener implements Listener {
         int stored = bottles.amount(event.getEntity().getItem());
         if (stored > 0) {
             event.setExperience(stored);
+        }
+    }
+
+    /** Drinking a filled bottle gives its exact stored amount. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDrink(PlayerItemConsumeEvent event) {
+        ItemStack item = event.getItem();
+        if (item.getType() != Material.POTION) {
+            return;
+        }
+        int stored = bottles.amount(item);
+        if (stored > 0) {
+            event.getPlayer().giveExp(stored);
         }
     }
 

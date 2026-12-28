@@ -1,6 +1,8 @@
 package io.github.odieusg.odiecraft.xp;
 
+import io.github.odieusg.odiecraft.compat.BottleCompat;
 import io.github.odieusg.odiecraft.compat.Compat;
+import net.minecraft.server.level.ServerPlayer;
 import io.github.odieusg.odiecraft.core.OdieCraft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -14,8 +16,9 @@ import net.minecraft.world.item.component.ItemLore;
 import java.util.List;
 
 /**
- * Bottles o' Enchanting that carry an exact XP amount. The amount is hidden item data the
- * server reads; the lore line is what vanilla clients show in the tooltip.
+ * Filled XP bottles: drinkable potions that look like a Bottle o' Enchanting and carry an exact XP
+ * amount. The amount is hidden item data the server reads; the lore line is what vanilla clients
+ * show in the tooltip. Drinking one gives that much XP.
  */
 public final class XpBottles {
     /** Item data key, e.g. "odiecraft_xp". */
@@ -25,10 +28,15 @@ public final class XpBottles {
     }
 
     public static ItemStack create(int xp) {
-        ItemStack bottle = new ItemStack(Items.EXPERIENCE_BOTTLE);
+        // A potion, so vanilla clients drink it (a Bottle o' Enchanting can only be thrown).
+        ItemStack bottle = new ItemStack(Items.POTION);
         CompoundTag tag = new CompoundTag();
         tag.putInt(TAG, xp);
         bottle.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        bottle.set(DataComponents.CUSTOM_NAME, Component.translatable("item.minecraft.experience_bottle")
+                .withStyle(style -> style.withItalic(false)));
+        bottle.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        BottleCompat.style(bottle);
         bottle.set(DataComponents.LORE, new ItemLore(List.of(
                 Component.literal("Holds " + xp + " XP")
                         .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY))
@@ -38,7 +46,8 @@ public final class XpBottles {
 
     /** The exact XP a bottle carries, or -1 for an ordinary bottle. */
     public static int amount(ItemStack stack) {
-        if (stack == null || !stack.is(Items.EXPERIENCE_BOTTLE)) {
+        // Bottles filled before they became drinkable are Bottles o' Enchanting and are still thrown.
+        if (stack == null || !(stack.is(Items.POTION) || stack.is(Items.EXPERIENCE_BOTTLE))) {
             return -1;
         }
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -47,5 +56,15 @@ public final class XpBottles {
         }
         int xp = Compat.getInt(data.copyTag(), TAG, -1);
         return xp > 0 ? xp : -1;
+    }
+
+    /** Called when a player finishes drinking: a filled bottle gives its exact amount. */
+    public static void drink(ServerPlayer player, ItemStack stack) {
+        if (stack.is(Items.POTION)) {
+            int xp = amount(stack);
+            if (xp > 0) {
+                player.giveExperiencePoints(xp);
+            }
+        }
     }
 }

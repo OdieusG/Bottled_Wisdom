@@ -13,6 +13,7 @@
     "FurnaceRecipesAccessor",
     "HopperBlockEntityMixin",
     "LevelChunkMixin",
+    "LivingEntityDrinkMixin",
     "ThrownExperienceBottleMixin",
     "VehicleExplosionMixin"
   ],
