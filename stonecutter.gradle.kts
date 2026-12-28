@@ -20,7 +20,7 @@ val cleanRelease = tasks.register<Delete>("cleanRelease") {
 
 tasks.register("release") {
     group = "build"
-    description = "Builds every Paper, Fabric and NeoForge jar into build/release."
+    description = "Builds every Paper, Fabric, NeoForge and Forge jar into build/release."
     dependsOn(":paper:releaseJar")
-    dependsOn(subprojects.filter { it.name.endsWith("-fabric") || it.name.endsWith("-neoforge") }.map { "${it.path}:releaseJar" })
+    dependsOn(subprojects.filter { it.name.endsWith("-fabric") || it.name.endsWith("-neoforge") || it.name.endsWith("-forge") }.map { "${it.path}:releaseJar" })
 }

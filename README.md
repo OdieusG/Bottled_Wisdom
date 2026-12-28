@@ -1,6 +1,6 @@
 # OdieCraft
 
-A Minecraft mod for Paper, Fabric and NeoForge (Minecraft 1.21.1 to latest). On a server, players don't need to install anything. The Fabric and NeoForge builds can also be installed on the client for single-player worlds. It is a collection of gameplay features, added over time.
+A Minecraft mod for Paper, Fabric, NeoForge and Forge (Minecraft 1.21.1 to latest). On a server, players don't need to install anything. The Fabric, NeoForge and Forge builds can also be installed on the client for single-player worlds. It is a collection of gameplay features, added over time.
 
 ## Features
 
@@ -9,7 +9,7 @@ A Minecraft mod for Paper, Fabric and NeoForge (Minecraft 1.21.1 to latest). On 
 
 ## Configuration
 
-Fabric and NeoForge create `config/odiecraft.toml`. Paper creates `plugins/OdieCraft/config.toml`.
+Fabric, NeoForge and Forge create `config/odiecraft.toml`. Paper creates `plugins/OdieCraft/config.toml`.
 Operators can change a value with `/odiecraft set <section.key> <value>` and reload the file with
 `/odiecraft reload`. Changes apply immediately; invalid values are rejected without replacing the
 current configuration.
@@ -39,10 +39,21 @@ Every jar is attached to the [GitHub releases](https://github.com/OdieusG/OdieCr
 | `odiecraft-neoforge-0.1.0+26.2.jar` | NeoForge | 26.2 |
 | `odiecraft-neoforge-0.1.0+26.3.jar` | NeoForge | 26.3 |
 | `odiecraft-neoforge-0.1.0+26.4-26.4.1.jar` | NeoForge | 26.4 to 26.4.1 |
+| `odiecraft-forge-0.1.0+1.21.1.jar` | Forge | 1.21.1 |
+| `odiecraft-forge-0.1.0+1.21.2-1.21.4.jar` | Forge | 1.21.2 to 1.21.4 |
+| `odiecraft-forge-0.1.0+1.21.5.jar` | Forge | 1.21.5 |
+| `odiecraft-forge-0.1.0+1.21.6-1.21.8.jar` | Forge | 1.21.6 to 1.21.8 |
+| `odiecraft-forge-0.1.0+1.21.9-1.21.10.jar` | Forge | 1.21.9 to 1.21.10 |
+| `odiecraft-forge-0.1.0+1.21.11.jar` | Forge | 1.21.11 |
+| `odiecraft-forge-0.1.0+26.1-26.1.2.jar` | Forge | 26.1 to 26.1.2 |
+| `odiecraft-forge-0.1.0+26.2.jar` | Forge | 26.2 |
+| `odiecraft-forge-0.1.0+26.3.jar` | Forge | 26.3 |
+| `odiecraft-forge-0.1.0+26.4-26.4.1.jar` | Forge | 26.4 to 26.4.1 |
 
 - **Paper:** put the jar in the server's `plugins` folder.
 - **Fabric:** put the jar in `mods`, together with Fabric API for the same Minecraft version. Needs Fabric Loader 0.20.1 or newer.
 - **NeoForge:** put the jar in `mods`.
+- **Forge:** put the jar in `mods`.
 
 Players don't install anything. Minecraft 1.21.x servers run on Java 21; 26.x servers need Java 25.
 

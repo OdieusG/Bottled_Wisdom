@@ -102,7 +102,7 @@ java {
 }
 
 tasks.processResources {
-    exclude("fabric.mod.json")
+    exclude("fabric.mod.json", "META-INF/mods.toml")
 
     val properties = mapOf(
         "mod_id" to modId,

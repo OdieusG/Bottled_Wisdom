@@ -93,7 +93,7 @@ java {
 }
 
 tasks.processResources {
-    exclude("META-INF/neoforge.mods.toml")
+    exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml")
 
     val properties = mapOf(
         "mod_id" to modId,
