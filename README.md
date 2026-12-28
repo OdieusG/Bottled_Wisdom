@@ -18,7 +18,7 @@ current configuration.
 
 ## Downloads
 
-Every jar is attached to the [GitHub releases](https://github.com/OdieusG/BottledWisdom/releases). Pick the one for your server type and Minecraft version; each jar's name says both. Each release also has a zip per server type (`bottledwisdom-paper-0.1.0.zip` and so on) and `bottledwisdom-all-0.1.0.zip` with every jar, each with a readme saying which jar fits which version.
+Every jar is attached to the [GitHub releases](https://github.com/OdieusG/Bottled_Wisdom/releases). Pick the one for your server type and Minecraft version; each jar's name says both. Each release also has a zip per server type (`bottledwisdom-paper-0.1.0.zip` and so on) and `bottledwisdom-all-0.1.0.zip` with every jar, each with a readme saying which jar fits which version.
 
 | Jar | Server type | Minecraft |
 |---|---|---|
