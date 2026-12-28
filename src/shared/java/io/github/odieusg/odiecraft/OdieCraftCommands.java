@@ -89,7 +89,7 @@ public final class OdieCraftCommands {
         try {
             Object newValue = config.set(key, value);
             String displayedValue = ConfigManager.displayValue(newValue);
-            logger.accept("OdieCraft config: " + key + " = " + displayedValue);
+            logger.accept(OdieCraft.MOD_NAME + " config: " + key + " = " + displayedValue);
             source.sendSuccess(() -> Component.literal(key + " = " + displayedValue), false);
             return 1;
         } catch (ConfigException | IOException exception) {
@@ -154,7 +154,7 @@ public final class OdieCraftCommands {
         }
         try {
             int changed = config.reload();
-            source.sendSuccess(() -> Component.literal("Reloaded OdieCraft config; "
+            source.sendSuccess(() -> Component.literal("Reloaded " + OdieCraft.MOD_NAME + " config; "
                     + changed + " values changed."), false);
             return 1;
         } catch (ConfigException | IOException exception) {

@@ -10,7 +10,7 @@
     ]
   },
   "mixins": [
-    "odiecraft.mixins.json"
+    "${mod_id}.mixins.json"
   ],
   "depends": {
     "fabric-api": "*",

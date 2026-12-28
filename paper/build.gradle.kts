@@ -7,6 +7,7 @@ evaluationDependsOn(":core")
 
 val modId = providers.gradleProperty("mod_id").get()
 val modName = providers.gradleProperty("mod_name").get()
+val pluginName = providers.gradleProperty("plugin_name").get()
 val modVersion = providers.gradleProperty("mod_version").get()
 
 version = modVersion
@@ -32,6 +33,7 @@ tasks.processResources {
     val properties = mapOf(
         "mod_id" to modId,
         "mod_name" to modName,
+        "plugin_name" to pluginName,
         "mod_version" to modVersion
     )
     inputs.properties(properties)
@@ -49,7 +51,7 @@ tasks.named<Jar>("jar") {
 // Test servers, one per Minecraft version the plugin is checked on: runPaper1211, runPaper2641, ...
 val paperTestVersions = listOf("1.21.1", "1.21.4", "1.21.8", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4.1")
 
-// One Paper jar covers every tested version: odiecraft-paper-0.1.0+1.21.1-26.4.1.jar.
+// One Paper jar covers every tested version: bottledwisdom-paper-0.1.0+1.21.1-26.4.1.jar.
 tasks.named<Jar>("jar") {
     archiveVersion.set("$modVersion+${paperTestVersions.first()}-${paperTestVersions.last()}")
 }

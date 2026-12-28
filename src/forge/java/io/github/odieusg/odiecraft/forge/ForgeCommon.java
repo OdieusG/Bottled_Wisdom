@@ -18,7 +18,7 @@ final class ForgeCommon {
         ConfigManager config = new ConfigManager(FMLPaths.CONFIGDIR.get().resolve(OdieCraft.MOD_ID + ".toml"));
         String configError = config.loadOrCreate();
         if (configError != null) {
-            LogUtils.getLogger().error("OdieCraft config could not be loaded, using defaults until it is fixed and reloaded: {}", configError);
+            LogUtils.getLogger().error(OdieCraft.MOD_NAME + " config could not be loaded, using defaults until it is fixed and reloaded: {}", configError);
         }
         OdieCraftRuntime.init(config, new ForgeXpStore());
         return config;

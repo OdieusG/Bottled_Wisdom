@@ -30,7 +30,7 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
         config = new ConfigManager(getDataFolder().toPath().resolve("config.toml"));
         String configError = config.loadOrCreate();
         if (configError != null) {
-            getLogger().severe("OdieCraft config could not be loaded, using defaults until it is fixed and reloaded: " + configError);
+            getLogger().severe(OdieCraft.MOD_NAME + " config could not be loaded, using defaults until it is fixed and reloaded: " + configError);
         }
 
         xp = new PaperXp(new XpSettings(config), new PaperXpStore(this), getServer());
@@ -41,7 +41,7 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
 
         PluginCommand command = getCommand(OdieCraft.MOD_ID);
         if (command == null) {
-            throw new IllegalStateException("OdieCraft command is missing from plugin.yml");
+            throw new IllegalStateException(OdieCraft.MOD_ID + " command is missing from plugin.yml");
         }
         command.setExecutor(this);
         command.setTabCompleter(this);
@@ -61,7 +61,7 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
         if (arguments.length == 1 && arguments[0].equalsIgnoreCase("reload")) {
             try {
                 int changed = config.reload();
-                sender.sendMessage(Component.text("Reloaded OdieCraft config; " + changed + " values changed."));
+                sender.sendMessage(Component.text("Reloaded " + OdieCraft.MOD_NAME + " config; " + changed + " values changed."));
             } catch (ConfigException | IOException exception) {
                 sender.sendMessage(Component.text(exception.getMessage()));
             }
@@ -81,7 +81,7 @@ public final class PaperEntrypoint extends JavaPlugin implements TabExecutor {
             try {
                 Object newValue = config.set(key, value);
                 String displayedValue = ConfigManager.displayValue(newValue);
-                getLogger().info("OdieCraft config: " + key + " = " + displayedValue);
+                getLogger().info(OdieCraft.MOD_NAME + " config: " + key + " = " + displayedValue);
                 sender.sendMessage(Component.text(key + " = " + displayedValue));
             } catch (ConfigException | IOException exception) {
                 sender.sendMessage(Component.text(exception.getMessage()));
