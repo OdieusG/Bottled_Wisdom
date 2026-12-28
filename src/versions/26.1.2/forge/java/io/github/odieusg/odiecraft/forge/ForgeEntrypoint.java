@@ -31,6 +31,14 @@ public final class ForgeEntrypoint {
                 event.addCapability(XP_KEY, new XpProvider());
             }
         });
+        // A vanilla client sends an item use right after a fill; refuse it so the new bottle isn't drunk.
+        PlayerInteractEvent.RightClickItem.BUS.addListener(event -> {
+            if (event.getEntity() instanceof ServerPlayer player && XpInteractions.blocksItemUse(player)) {
+                event.setCancellationResult(InteractionResult.FAIL);
+                return true;
+            }
+            return false;
+        });
         // Returning true cancels the click, so the container doesn't open.
         PlayerInteractEvent.RightClickBlock.BUS.addListener(event -> {
             if (event.getEntity() instanceof ServerPlayer player && event.getLevel() instanceof ServerLevel level

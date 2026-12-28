@@ -31,6 +31,13 @@ public final class ForgeEntrypoint {
                 event.addCapability(XP_KEY, new XpProvider());
             }
         });
+        // A vanilla client sends an item use right after a fill; refuse it so the new bottle isn't drunk.
+        MinecraftForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickItem event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && XpInteractions.blocksItemUse(player)) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.FAIL);
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
             if (event.getEntity() instanceof ServerPlayer player && event.getLevel() instanceof ServerLevel level
                     && XpInteractions.useBlock(player, level, event.getHand(), event.getPos())) {

@@ -33,6 +33,7 @@ public final class FabricEntrypoint implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 OdieCraftCommands.register(dispatcher, config, LogUtils.getLogger()::info));
 
+        FabricUseGuard.register();
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel
                     && XpInteractions.useBlock(serverPlayer, serverLevel, hand, hit.getBlockPos())) {

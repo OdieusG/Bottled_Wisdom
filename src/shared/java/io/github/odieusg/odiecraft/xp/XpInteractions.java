@@ -6,20 +6,28 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Player clicks on containers. Each loader calls these from its own "use block" and
  * "use entity" events and cancels the vanilla action when they return true.
  */
 public final class XpInteractions {
+    /** How long after a fill the follow-up item use is refused. */
+    private static final long FILL_GUARD_TICKS = 4;
+    private static final Map<UUID, Long> JUST_FILLED = new ConcurrentHashMap<>();
+
     private XpInteractions() {
     }
 
@@ -76,15 +84,46 @@ public final class XpInteractions {
         return !settings.fillNeedsPermission() || Compat.isOperator(player);
     }
 
-    /** Swaps one glass bottle in the hand for a filled bottle and plays the fill sound. */
+    /**
+     * Turns one glass bottle into a filled bottle and plays the fill sound. The filled bottle always
+     * reaches the player: in the hand, else the inventory, else dropped at their feet.
+     * (Vanilla's filled-bottle helper skips the new bottle in creative when an identical one is
+     * already in the inventory, which lost the XP.)
+     */
     private static void giveBottle(ServerPlayer player, InteractionHand hand, int xp) {
         if (xp <= 0) {
             return;
         }
+        ItemStack filled = XpBottles.create(xp);
         ItemStack held = player.getItemInHand(hand);
-        player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, XpBottles.create(xp)));
+        if (!player.getAbilities().instabuild) {
+            held.shrink(1);
+        }
+        if (held.isEmpty()) {
+            player.setItemInHand(hand, filled);
+        } else if (!player.getInventory().add(filled)) {
+            player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), filled));
+        }
+        JUST_FILLED.put(player.getUUID(), player.level().getGameTime());
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    /**
+     * True right after a fill. A vanilla client sends an item use straight after the block click,
+     * and on the server that would start drinking the bottle that was just filled, emptying it a
+     * moment later. The platform hooks refuse that item use.
+     */
+    public static boolean blocksItemUse(ServerPlayer player) {
+        Long filledAt = JUST_FILLED.get(player.getUUID());
+        if (filledAt == null) {
+            return false;
+        }
+        if (player.level().getGameTime() - filledAt > FILL_GUARD_TICKS) {
+            JUST_FILLED.remove(player.getUUID());
+            return false;
+        }
+        return true;
     }
 
     /** Sneak right-click with both hands empty shows the amount on the action bar. */

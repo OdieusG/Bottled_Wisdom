@@ -23,6 +23,10 @@ import org.bukkit.inventory.ItemStack;
  * (land claims, protection) has already cancelled.
  */
 public final class PaperXpListener implements Listener {
+    /** How long after a fill the follow-up item use is refused. */
+    private static final long FILL_GUARD_TICKS = 4;
+    private final java.util.Map<java.util.UUID, Long> justFilled = new java.util.HashMap<>();
+
     private final PaperXp xp;
     private final PaperBottles bottles;
 
@@ -116,7 +120,31 @@ public final class PaperXpListener implements Listener {
             player.getInventory().addItem(filled).values()
                     .forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
         }
+        justFilled.put(player.getUniqueId(), player.getWorld().getGameTime());
         player.getWorld().playSound(player.getLocation(), Sound.ITEM_BOTTLE_FILL, SoundCategory.PLAYERS, 1.0F, 1.0F);
+    }
+
+    /**
+     * A vanilla client sends an item use right after the click that filled a bottle; on the server
+     * that would start drinking the new bottle and empty it a moment later. Refuse that use.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onUseRightAfterFill(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        Player player = event.getPlayer();
+        Long filledAt = justFilled.get(player.getUniqueId());
+        if (filledAt == null) {
+            return;
+        }
+        if (player.getWorld().getGameTime() - filledAt > FILL_GUARD_TICKS) {
+            justFilled.remove(player.getUniqueId());
+            return;
+        }
+        if (bottles.amount(event.getItem()) > 0) {
+            event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        }
     }
 
     private boolean isShowAmountClick(Player player, EquipmentSlot hand) {
